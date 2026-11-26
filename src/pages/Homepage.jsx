@@ -2,7 +2,8 @@ import Skeleton from "@/components/common/Skeleton";
 import EventsCard from "@/components/events/EventsCard";
 import FeaturedCarousel from "@/components/events/FeaturedCarousel";
 import { Button } from "@/components/ui/button";
-import axios from "axios";
+import api from "@/lib/axios";
+
 import {
   ArrowRight,
   Briefcase,
@@ -104,30 +105,27 @@ function Homepage() {
     async function loadHomePage(params) {
       setIsloading(true);
       try {
-        let {
-          data: { data },
-        } = await axios.get(
-          "https://eventsphere-server-mfdb.onrender.com/api/events/featured",
+        let data = await api.get(
+          // "https://eventsphere-server-mfdb.onrender.com/api/events/featured",
+          "/api/events/featured",
         );
 
         setFeaturesEvents(data);
       } catch (error) {}
 
       try {
-        let {
-          data: { data },
-        } = await axios.get(
-          "https://eventsphere-server-mfdb.onrender.com/api/categories",
+        let data = await api.get(
+          // "https://eventsphere-server-mfdb.onrender.com/api/categories",
+          "/api/categories",
         );
 
         setCategories(data);
       } catch (error) {}
 
       try {
-        let {
-          data: { data },
-        } = await axios.get(
-          "https://eventsphere-server-mfdb.onrender.com/api/events?limit=8&sort=startDate&order=asc ",
+        let data = await api.get(
+          // "https://eventsphere-server-mfdb.onrender.com/api/events?limit=8&sort=startDate&order=asc ",
+          "/api/events?limit=8&sort=startDate&order=asc ",
         );
 
         setTrendingEvents(data);
