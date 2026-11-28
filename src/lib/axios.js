@@ -9,7 +9,8 @@ const api = axios.create(
 
 // api.interceptors.request.use(onFulfilled ,  onfreject)
 api.interceptors.request.use((req) => {
-
+    // extra information
+    req.headers.token = "Secret-token"
     return req
 },
     (err) => { })

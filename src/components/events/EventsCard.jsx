@@ -1,12 +1,30 @@
-import { formatEventDate, formatPrice } from '@/lib/utils';
-import { Bookmark, Calendar } from 'lucide-react';
-import React from 'react'
-import { Link } from 'react-router'
+import { formatEventDate, formatPrice } from "@/lib/utils";
+import { toggleFavourites } from "@/store/slices/favouriteSlice";
+import { Bookmark, Calendar } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router";
 
-function EventsCard({event}) {
-    const {city,currency,id,format, price ,startDate ,title , image , slug ,category:{ name}} = event
+function EventsCard({ event }) {
+  const {
+    city,
+    currency,
+    id,
+    format,
+    price,
+    startDate,
+    title,
+    image,
+    slug,
+    category: { name },
+  } = event;
+
+  const dispatch = useDispatch();
+
+  const state =  useSelector((state)=>state.favourites.name)
+  console.log(state);
+
   return (
-     <Link
+    <Link
       to={`/events/${slug}`}
       className="group bg-white rounded-2xl border border-[#EAE7DC] overflow-hidden flex flex-col justify-between shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_-8px_rgba(0,0,0,0.08)] hover:border-[#D5D0C2] hover:-translate-y-0.5 transition-all duration-300"
     >
@@ -27,10 +45,15 @@ function EventsCard({event}) {
 
             {/* Bookmark button */}
             <button
+              onClick={(e) => {
+                e.preventDefault();
+                console.log("heu");
+                dispatch(toggleFavourites("haluaa"))
+              }}
               type="button"
               className="pointer-events-auto w-8 h-8 rounded-full bg-white/90 backdrop-blur-md shadow-sm border border-black/5 flex items-center justify-center hover:bg-white hover:scale-110 active:scale-95 transition-all text-stone-700 hover:text-stone-900 cursor-pointer text-xs"
             >
-              <Bookmark/>
+              <Bookmark />
             </button>
           </div>
         </div>
@@ -39,7 +62,7 @@ function EventsCard({event}) {
         <div className="p-4 space-y-2">
           {/* Date & Location */}
           <div className="flex items-center gap-2 text-xs font-semibold text-[#C2410C]">
-            <Calendar className='w-4 h-4'/>
+            <Calendar className="w-4 h-4" />
             <span>{formatEventDate(startDate)}</span>
             <span className="text-stone-300 font-normal">•</span>
             <span className="text-stone-500 font-normal truncate">{city}</span>
@@ -54,15 +77,13 @@ function EventsCard({event}) {
 
       {/* Clean Bottom Meta: Format & Price */}
       <div className="px-4 pb-4 pt-3 border-t border-[#F2EFE8] flex items-center justify-between text-xs mt-1">
-        <span className="capitalize text-stone-500 font-medium">
-          {format}
-        </span>
+        <span className="capitalize text-stone-500 font-medium">{format}</span>
         <span className="text-sm font-bold text-stone-900">
-         {formatPrice(price,currency)}
+          {formatPrice(price, currency)}
         </span>
       </div>
     </Link>
-  )
+  );
 }
 
-export default EventsCard
+export default EventsCard;
