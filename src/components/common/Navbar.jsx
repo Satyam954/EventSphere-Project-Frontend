@@ -12,9 +12,12 @@ import {
 import React, { useState } from "react";
 import { Link } from "react-router";
 import { Button } from "../ui/button";
+import { useSelector } from "react-redux";
 
 function Navbar() {
   const [IsMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+ const favourites= useSelector((state)=>state.favourites.items)
+ console.log(favourites);
   // console.log(IsMobileMenuOpen);
 
   return (
@@ -58,6 +61,9 @@ function Navbar() {
             >
               <Bookmark className="w-4 h-4" />
               <span>Saved</span>
+             {favourites.length > 0 &&  <span className="w-5 h-5 rounded-full bg-orange-100 text-[#E65100] text-[11px] font-bold flex items-center justify-center">
+                 {favourites.length}
+                </span>}
             </Link>
 
             <Link

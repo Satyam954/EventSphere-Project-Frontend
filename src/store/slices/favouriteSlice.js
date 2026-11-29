@@ -3,19 +3,31 @@ import { createSlice } from "@reduxjs/toolkit";
 const favouriteSlice = createSlice({
     name: "favourites",
     initialState: {
-        name:"satyam"
+        items: []
     },
     reducers: {
-        toggleFavourites(state,actions) {
-  
-            state.name=actions.payload
-            console.log("huiiii");
+        toggleFavourites(state, actions) {
+            const event = actions.payload
+            const existingEvent = state.items.find(
+                (e) => (e.id || e._id) === (event.id || event._id)  // Checks whether the current event already exists in the favourites list.
+                // If found, returns the matching event object; otherwise, returns undefined.
+            )
+            if (existingEvent) {
+                // remove
+                state.items=state.items.filter(
+                (e) => (e.id || e._id) !== (event.id || event._id))
+            } else {
+                state.items.push(event)
+            }
+            console.log(existingEvent);
+
+
         },
         removeFavourites(state) {
 
         },
         clearFavourites(state) {
-
+            state.items=[]
         }
     }
 

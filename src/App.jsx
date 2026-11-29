@@ -8,6 +8,7 @@ import Navbar from "./components/common/Navbar";
 import EventDetailsPage from "./pages/EventDetailsPage";
 import { Toaster } from "sonner";
 import { Bold } from "lucide-react";
+import FavoritesPage from "./pages/FavoritesPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -26,6 +27,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Homepage />} />
           <Route path="/events/:slug" element={<EventDetailsPage/>} />
+          <Route path="/favorites" element={<FavoritesPage/>} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
