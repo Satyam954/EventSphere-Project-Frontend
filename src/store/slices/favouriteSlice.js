@@ -14,12 +14,11 @@ const favouriteSlice = createSlice({
             )
             if (existingEvent) {
                 // remove
-                state.items=state.items.filter(
-                (e) => (e.id || e._id) !== (event.id || event._id))
+                state.items = state.items.filter(
+                    (e) => (e.id || e._id) !== (event.id || event._id))
             } else {
                 state.items.push(event)
             }
-            console.log(existingEvent);
 
 
         },
@@ -27,7 +26,7 @@ const favouriteSlice = createSlice({
 
         },
         clearFavourites(state) {
-            state.items=[]
+            state.items = []
         }
     }
 

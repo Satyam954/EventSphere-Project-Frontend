@@ -17,7 +17,7 @@ import { useSelector } from "react-redux";
 function Navbar() {
   const [IsMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
  const favourites= useSelector((state)=>state.favourites.items)
- console.log(favourites);
+
   // console.log(IsMobileMenuOpen);
 
   return (

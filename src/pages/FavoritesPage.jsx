@@ -4,10 +4,11 @@ import { clearFavourites } from "@/store/slices/favouriteSlice";
 import { Bookmark } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
+import { toast } from "sonner";
 
 function FavoritesPage() {
   const favorites = useSelector((state) => state.favourites.items);
-  console.log(favorites);
+  // console.log(favorites);
 const dispatch = useDispatch()
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 pb-24">
@@ -29,6 +30,7 @@ const dispatch = useDispatch()
           onClick={(e) => {
            if(window.confirm("Clear all the saved bookmarks?")){
             dispatch(clearFavourites())
+            toast.info("Saved collection cleared")
            };
           }}
         >
@@ -52,7 +54,7 @@ const dispatch = useDispatch()
             </p>
           </div>
           <Link to="/explore">
-            <Button variant="primary" size="sm">
+            <Button variant="primary" size="md">
               Discover Gatherings
             </Button>
           </Link>
