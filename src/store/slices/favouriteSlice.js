@@ -3,7 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 const favouriteSlice = createSlice({
     name: "favourites",
     initialState: {
-        items: []
+        items:JSON.parse(localStorage.getItem("eventsphere_favorites")) || []
     },
     reducers: {
         toggleFavourites(state, actions) {
@@ -19,7 +19,7 @@ const favouriteSlice = createSlice({
             } else {
                 state.items.push(event)
             }
-
+            localStorage.setItem("eventsphere_favorites",JSON.stringify(state.items))
 
         },
         removeFavourites(state) {
@@ -27,6 +27,7 @@ const favouriteSlice = createSlice({
         },
         clearFavourites(state) {
             state.items = []
+            localStorage.clear("eventsphere_favorites")
         }
     }
 
