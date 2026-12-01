@@ -2,27 +2,61 @@ import Skeleton from "@/components/common/Skeleton";
 import EventsCard from "@/components/events/EventsCard";
 import api from "@/lib/axios";
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { useInView } from "react-intersection-observer";
 
 function ExplorePage() {
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMoreLoading, setIsMoreLoading] = useState(false);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    total: 0,
+    hasMore: false,
+  });
 
-  async function eventsDetails() {
-    setIsLoading(true);
+  async function fetchEvents(page = 1, append = false) {
+    if (page === 1) {
+      setIsLoading(true);
+    } else {
+      setIsMoreLoading(true);
+    }
     try {
-      let data = await api.get(`/api/events`);
-      // console.log(data);
-      setEvents(data);
+      let { data: events, pagination } = await api.get(
+        `/api/events?page=${page}`,
+      );
+
+      if (append) {
+        setEvents((prev) => [...prev, ...events]);
+      } else {
+        setEvents(events);
+      }
+
+      setPagination(pagination);
     } catch (error) {}
     setIsLoading(false);
+    setIsMoreLoading(false);
   }
 
   useEffect(() => {
-    eventsDetails();
+    fetchEvents();
   }, []);
 
-  console.log(events);
+  const { ref: observerRef, inView } = useInView({
+    threshold: 0.5,
+  });
+
+  useEffect(() => {
+    if (inView && pagination.hasMore && !isLoading && !isMoreLoading) {
+      let timer = setTimeout(() => {
+        fetchEvents(pagination.page + 1, true);
+      }, 2);
+      return () => {
+        clearTimeout(timer);
+      };
+      // Yaad rakhne ka rule
+      // // return useEffect ke callback function se bahar ja raha hai, to React use cleanup function maanega — chahe woh if ke andar likha ho ya bahar.
+    }
+  }, [inView]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-20">
@@ -279,10 +313,13 @@ function ExplorePage() {
         )}
 
         {/* Bottom indicator */}
-        <div className="py-6 flex justify-center">
-          <div className="flex items-center gap-2 text-xs text-stone-400">
-            <span>Showing all 4 results for this filter</span>
-          </div>
+        <div ref={observerRef} className="py-6 flex justify-center ">
+          {pagination.hasMore && (
+            <div className="flex items-center gap-2 text-xs text-stone-500">
+              <span className="w-4 h-4 border-2 border-[#E65100] border-t-transparent rounded-full animate-spin" />
+              <span>Unfolding more community gatherings...</span>
+            </div>
+          )}
         </div>
       </div>
     </div>

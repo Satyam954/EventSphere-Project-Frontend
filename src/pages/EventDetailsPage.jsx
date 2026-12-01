@@ -51,12 +51,12 @@ function EventDetailsPage() {
     async function fetchEvents(params) {
       setIsloading(true);
       try {
-        let data = await api.get(
+        let {data} = await api.get(
           // `https://eventsphere-server-mfdb.onrender.com/api/events/${slug}`,
           `/api/events/${slug}`
         );
   setEvent(data);
-          let apireviews = await api.get(
+          let {data :apireviews} = await api.get(
           // `https://eventsphere-server-mfdb.onrender.com/api/events/${data.id || data._id}/reviews`,
           `/api/events/${data.id || data._id}/reviews`
         );

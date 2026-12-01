@@ -16,7 +16,7 @@ api.interceptors.request.use((req) => {
     (err) => { })
 api.interceptors.response.use((responce) => {
     // console.log(res);
-    return responce.data.data
+    return responce.data;
 
 }, (err) => { })
 

@@ -105,7 +105,7 @@ function Homepage() {
     async function loadHomePage(params) {
       setIsloading(true);
       try {
-        let data = await api.get(
+        let {data} = await api.get(
           // "https://eventsphere-server-mfdb.onrender.com/api/events/featured",
           "/api/events/featured",
         );
@@ -114,7 +114,7 @@ function Homepage() {
       } catch (error) {}
 
       try {
-        let data = await api.get(
+        let {data} = await api.get(
           // "https://eventsphere-server-mfdb.onrender.com/api/categories",
           "/api/categories",
         );
@@ -123,7 +123,7 @@ function Homepage() {
       } catch (error) {}
 
       try {
-        let data = await api.get(
+        let {data} = await api.get(
           // "https://eventsphere-server-mfdb.onrender.com/api/events?limit=8&sort=startDate&order=asc ",
           "/api/events?limit=8&sort=startDate&order=asc ",
         );
