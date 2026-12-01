@@ -6,7 +6,7 @@ const favouriteSlice = createSlice({
         items:JSON.parse(localStorage.getItem("eventsphere_favorites")) || []
     },
     reducers: {
-        toggleFavourites(state, actions) {
+        toggleFavourite(state, actions) {
             const event = actions.payload
             const existingEvent = state.items.find(
                 (e) => (e.id || e._id) === (event.id || event._id)  // Checks whether the current event already exists in the favourites list.
@@ -22,7 +22,7 @@ const favouriteSlice = createSlice({
             localStorage.setItem("eventsphere_favorites",JSON.stringify(state.items))
 
         },
-        removeFavourites(state) {
+        removeFavourite(state) {
 
         },
         clearFavourites(state) {
@@ -34,5 +34,5 @@ const favouriteSlice = createSlice({
 
 })
 
-export const { toggleFavourites, removeFavourites, clearFavourites } = favouriteSlice.actions
+export const { toggleFavourite, removeFavourite, clearFavourites } = favouriteSlice.actions
 export default favouriteSlice.reducer  // connect with store 
