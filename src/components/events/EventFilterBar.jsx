@@ -1,26 +1,56 @@
-import { setFormat } from "@/store/slices/filterSlice"
-import { useDispatch, useSelector } from "react-redux"
+import { setEntry, setFormat } from "@/store/slices/filterSlice";
+import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
 
 function EventFilterBar() {
-  const dispatch = useDispatch()
-  const filters = useSelector((state)=>state.filters)
-  const [searchParams ,setSearchParams] =useSearchParams()
+  const dispatch = useDispatch();
+  const filters = useSelector((state) => state.filters);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+function updateParans(updates) {
+  const params = new URLSearchParams(searchParams);
+  // console.log(updates);
+  Object.entries(updates).forEach(([key,value]) => {
+    if (value!==undefined && value!=="" && value!==null) {
+      params.set(key, String(value));
+    } else {
+      params.delete(key);
+    }
+
+    setSearchParams(params);
+  })
+}
 
   function handleFormatChange(format) {
-    dispatch(setFormat(format))
-              
-              const params = new URLSearchParams()
-              if (format) {
-                params.set("format",format)
-              } else{
-               params.delete("format")
-              }
-              
-              setSearchParams(params)
+    dispatch(setFormat(format));
+updateParans({format})
+    // const params = new URLSearchParams(searchParams);
+    // if (format) {
+    //   params.set("format", format);
+    // } else {
+    //   params.delete("format");
+    // }
+
+    // setSearchParams(params);
+
   }
 
-  const activeFormat = searchParams.get("format") || filters.format
+  function handleEntry(entry) {
+    dispatch(setEntry(entry));
+    updateParans({isPaid:entry})
+
+    //  const params = new URLSearchParams(searchParams);
+    // if (entry!==undefined && entry!=="" && entry!==null) {
+    //   params.set("isPaid", String(entry));
+    // } else {
+    //   params.delete("format");
+    // }
+
+    // setSearchParams(params);
+
+  }
+
+  const activeFormat = searchParams.get("format") || filters.format;
   // console.log(activeFormat);
 
   return (
@@ -122,7 +152,9 @@ function EventFilterBar() {
             className="px-2.5 py-1 rounded-lg bg-white hover:bg-orange-600 hover:text-white border border-orange-200 text-xs font-semibold text-[#E65100] transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
           >
             <span>Technology & AI</span>
-            <span className="text-[10px] opacity-75 font-mono">(14 events)</span>
+            <span className="text-[10px] opacity-75 font-mono">
+              (14 events)
+            </span>
             <span>→</span>
           </button>
         </div>
@@ -207,49 +239,63 @@ function EventFilterBar() {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-semibold text-stone-700">Format:</span>
 
-          {
-            ["","in-person" ,"online","hybrid" ].map((f,i)=>{
-              return     <button
-              key={i}
-            type="button"
-            onClick={()=>handleFormatChange(f)} 
-
-            className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${
-              activeFormat ===f ?" bg-stone-800 text-white border-stone-800"
-              :"bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
-            }`}
-          >
-            {f===""?"all format":f}
-          </button>
-            })
-          }
-      
+          {["", "in-person", "online", "hybrid"].map((f, i) => {
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => handleFormatChange(f)}
+                className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${
+                  activeFormat === f
+                    ? " bg-stone-800 text-white border-stone-800"
+                    : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                }`}
+              >
+                {f === "" ? "all format" : f}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-stone-700">Admission:</span>
+          <span className="font-semibold text-stone-700">Entry:</span>
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
+            onClick={(e) => handleEntry("")}
+               className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+              filters.isPaid ===  "" || null
+                ? "bg-stone-800 text-white border-stone-800"
+                : "bg-white border-[#DDD9CE] text-stone-600"
+            }`}
           >
             All
           </button>
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            onClick={(e) => handleEntry(false)} //ispaid = false
+              className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+             filters.isPaid === false
+               ? "bg-emerald-700 text-white border-emerald-700"
+               : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+           }`}
           >
             Free
           </button>
           <button
             type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            onClick={(e) => handleEntry(true)} //ispaid = true
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+             filters.isPaid === true
+               ? "bg-stone-800 text-white border-stone-800"
+               : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+           }`}
           >
             Paid
           </button>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default EventFilterBar
+export default EventFilterBar;

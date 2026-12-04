@@ -12,10 +12,13 @@ const filterSlice =createSlice({
         setFormat(state,action){
             state.format=action.payload
 
+        },
+        setEntry(state,action){
+            state.isPaid=action.payload
         }
     }
 
 })
 
-export const {setFormat} =filterSlice.actions
+export const {setFormat,setEntry} =filterSlice.actions
 export default filterSlice.reducer

@@ -2,7 +2,7 @@ import Skeleton from "@/components/common/Skeleton";
 import EventFilterBar from "@/components/events/EventFilterBar";
 import EventsCard from "@/components/events/EventsCard";
 import api from "@/lib/axios";
-import { setFormat } from "@/store/slices/filterSlice";
+import { setEntry, setFormat } from "@/store/slices/filterSlice";
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { useDispatch, useSelector } from "react-redux";
@@ -35,8 +35,11 @@ function ExplorePage() {
     if (filters.format) {
       params.set("format",filters.format)
     } 
+    if (filters.isPaid !=="") {
+      params.set("isPaid",String(filters.isPaid))
+    } 
     params.set("page",page)
-    // console.log(params.toString());
+    // console.log(params.toString()); => this give formate and page from the url
     try {
       let { data: events, pagination } = await api.get(
         `/api/events?${params.toString()}`,
@@ -59,17 +62,23 @@ function ExplorePage() {
 
   useEffect(() => {
     const urlFormat = searchParams.get("format");
+    const urlIsPaid = searchParams.get("isPaid");
     // console.log(urlFormat);
     if (urlFormat) {
       dispatch(setFormat(urlFormat));
     } else {
       dispatch(setFormat(""));
     }
+    if (urlIsPaid !=="" && urlIsPaid !==null) {
+      dispatch(setEntry(urlIsPaid==="true"?true:false));
+    } else {
+      dispatch(setEntry(""));
+    }
   }, [searchParams,dispatch]);
 
   useEffect(() => {
     fetchEvents();
-  }, [filters.format]);
+  }, [filters.format,filters.isPaid]);
 
   const { ref: observerRef, inView } = useInView({
     threshold: 0.5,
