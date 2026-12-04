@@ -2,9 +2,11 @@ import Skeleton from "@/components/common/Skeleton";
 import EventFilterBar from "@/components/events/EventFilterBar";
 import EventsCard from "@/components/events/EventsCard";
 import api from "@/lib/axios";
-import { useEffect, useState } from "react";
+import { setFormat } from "@/store/slices/filterSlice";
+import { useEffect, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useParams, useSearchParams } from "react-router";
 
 function ExplorePage() {
   const [events, setEvents] = useState([]);
@@ -15,19 +17,34 @@ function ExplorePage() {
     total: 0,
     hasMore: false,
   });
-  const filters = useSelector((state)=>state.filters)
+  const filters = useSelector((state) => state.filters);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const dispatch = useDispatch();
+
+    const activeRequestId = useRef(0);
 
   async function fetchEvents(page = 1, append = false) {
+    const thisRequestId = ++activeRequestId.current
+
     if (page === 1) {
       setIsLoading(true);
     } else {
       setIsMoreLoading(true);
     }
+    const params = new URLSearchParams()
+    if (filters.format) {
+      params.set("format",filters.format)
+    } 
+    params.set("page",page)
+    // console.log(params.toString());
     try {
       let { data: events, pagination } = await api.get(
-        `/api/events?page=${page}&format=${filters.format}`,
+        `/api/events?${params.toString()}`,
       );
 
+      if (thisRequestId !==activeRequestId.current) {
+        return
+      }
       if (append) {
         setEvents((prev) => [...prev, ...events]);
       } else {
@@ -39,6 +56,16 @@ function ExplorePage() {
     setIsLoading(false);
     setIsMoreLoading(false);
   }
+
+  useEffect(() => {
+    const urlFormat = searchParams.get("format");
+    // console.log(urlFormat);
+    if (urlFormat) {
+      dispatch(setFormat(urlFormat));
+    } else {
+      dispatch(setFormat(""));
+    }
+  }, [searchParams,dispatch]);
 
   useEffect(() => {
     fetchEvents();

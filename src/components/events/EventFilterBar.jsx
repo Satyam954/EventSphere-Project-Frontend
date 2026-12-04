@@ -1,8 +1,28 @@
 import { setFormat } from "@/store/slices/filterSlice"
-import { useDispatch } from "react-redux"
+import { useDispatch, useSelector } from "react-redux"
+import { useSearchParams } from "react-router";
 
 function EventFilterBar() {
   const dispatch = useDispatch()
+  const filters = useSelector((state)=>state.filters)
+  const [searchParams ,setSearchParams] =useSearchParams()
+
+  function handleFormatChange(format) {
+    dispatch(setFormat(format))
+              
+              const params = new URLSearchParams()
+              if (format) {
+                params.set("format",format)
+              } else{
+               params.delete("format")
+              }
+              
+              setSearchParams(params)
+  }
+
+  const activeFormat = searchParams.get("format") || filters.format
+  // console.log(activeFormat);
+
   return (
     <div className="space-y-4">
       {/* Top Search & Primary Filters Row */}
@@ -192,8 +212,12 @@ function EventFilterBar() {
               return     <button
               key={i}
             type="button"
-            onClick={()=>{dispatch(setFormat(f))}}
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
+            onClick={()=>handleFormatChange(f)} 
+
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${
+              activeFormat ===f ?" bg-stone-800 text-white border-stone-800"
+              :"bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            }`}
           >
             {f===""?"all format":f}
           </button>
