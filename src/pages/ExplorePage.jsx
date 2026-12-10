@@ -1,12 +1,10 @@
 import Skeleton from "@/components/common/Skeleton";
 import EventFilterBar from "@/components/events/EventFilterBar";
 import EventsCard from "@/components/events/EventsCard";
+import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
-import { setEntry, setFormat } from "@/store/slices/filterSlice";
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
-import { useDispatch, useSelector } from "react-redux";
-import { useParams, useSearchParams } from "react-router";
 
 function ExplorePage() {
   const [events, setEvents] = useState([]);
@@ -17,36 +15,25 @@ function ExplorePage() {
     total: 0,
     hasMore: false,
   });
-  const filters = useSelector((state) => state.filters);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const dispatch = useDispatch();
 
-    const activeRequestId = useRef(0);
-
+  const activeRequestId = useRef(0);
+  const { filters, apiQueryString } = useEventFilters();
   async function fetchEvents(page = 1, append = false) {
-    const thisRequestId = ++activeRequestId.current
+    const thisRequestId = ++activeRequestId.current;
 
     if (page === 1) {
       setIsLoading(true);
     } else {
       setIsMoreLoading(true);
     }
-    const params = new URLSearchParams()
-    if (filters.format) {
-      params.set("format",filters.format)
-    } 
-    if (filters.isPaid !=="") {
-      params.set("isPaid",String(filters.isPaid))
-    } 
-    params.set("page",page)
-    // console.log(params.toString()); => this give formate and page from the url
-    try {
-      let { data: events, pagination } = await api.get(
-        `/api/events?${params.toString()}`,
-      );
 
-      if (thisRequestId !==activeRequestId.current) {
-        return
+    // console.log(params.toString()); => this give formate and page from the url
+    let str = `${apiQueryString()}&page=${page}`;
+    try {
+      let { data: events, pagination } = await api.get(`/api/events?${str}`);
+
+      if (thisRequestId !== activeRequestId.current) {
+        return;
       }
       if (append) {
         setEvents((prev) => [...prev, ...events]);
@@ -61,24 +48,8 @@ function ExplorePage() {
   }
 
   useEffect(() => {
-    const urlFormat = searchParams.get("format");
-    const urlIsPaid = searchParams.get("isPaid");
-    // console.log(urlFormat);
-    if (urlFormat) {
-      dispatch(setFormat(urlFormat));
-    } else {
-      dispatch(setFormat(""));
-    }
-    if (urlIsPaid !=="" && urlIsPaid !==null) {
-      dispatch(setEntry(urlIsPaid==="true"?true:false));
-    } else {
-      dispatch(setEntry(""));
-    }
-  }, [searchParams,dispatch]);
-
-  useEffect(() => {
     fetchEvents();
-  }, [filters.format,filters.isPaid]);
+  }, [filters]);
 
   const { ref: observerRef, inView } = useInView({
     threshold: 0.5,

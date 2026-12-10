@@ -1,57 +1,18 @@
-import { setEntry, setFormat } from "@/store/slices/filterSlice";
-import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router";
+import { useEventFilters } from "@/hooks/useEventFilters";
 
 function EventFilterBar() {
-  const dispatch = useDispatch();
-  const filters = useSelector((state) => state.filters);
-  const [searchParams, setSearchParams] = useSearchParams();
-
-function updateParans(updates) {
-  const params = new URLSearchParams(searchParams);
-  // console.log(updates);
-  Object.entries(updates).forEach(([key,value]) => {
-    if (value!==undefined && value!=="" && value!==null) {
-      params.set(key, String(value));
-    } else {
-      params.delete(key);
-    }
-
-    setSearchParams(params);
-  })
-}
+  const { updateParams, searchParams, filters } = useEventFilters();
 
   function handleFormatChange(format) {
-    dispatch(setFormat(format));
-updateParans({format})
-    // const params = new URLSearchParams(searchParams);
-    // if (format) {
-    //   params.set("format", format);
-    // } else {
-    //   params.delete("format");
-    // }
-
-    // setSearchParams(params);
-
+    updateParams({ format });
   }
 
-  function handleEntry(entry) {
-    dispatch(setEntry(entry));
-    updateParans({isPaid:entry})
-
-    //  const params = new URLSearchParams(searchParams);
-    // if (entry!==undefined && entry!=="" && entry!==null) {
-    //   params.set("isPaid", String(entry));
-    // } else {
-    //   params.delete("format");
-    // }
-
-    // setSearchParams(params);
-
+  function handleIsPaid(entry) {
+    updateParams({ isPaid: entry });
   }
 
-  const activeFormat = searchParams.get("format") || filters.format;
-  // console.log(activeFormat);
+  const activeFormat =  filters.format;
+
 
   return (
     <div className="space-y-4">
@@ -261,9 +222,9 @@ updateParans({format})
           <span className="font-semibold text-stone-700">Entry:</span>
           <button
             type="button"
-            onClick={(e) => handleEntry("")}
-               className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-              filters.isPaid ===  "" || null
+            onClick={(e) => handleIsPaid("")}
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+              filters.isPaid === "" || null
                 ? "bg-stone-800 text-white border-stone-800"
                 : "bg-white border-[#DDD9CE] text-stone-600"
             }`}
@@ -272,23 +233,23 @@ updateParans({format})
           </button>
           <button
             type="button"
-            onClick={(e) => handleEntry(false)} //ispaid = false
-              className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-             filters.isPaid === false
-               ? "bg-emerald-700 text-white border-emerald-700"
-               : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
-           }`}
+            onClick={(e) => handleIsPaid(false)} //ispaid = false
+            className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+              filters.isPaid === false
+                ? "bg-emerald-700 text-white border-emerald-700"
+                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            }`}
           >
             Free
           </button>
           <button
             type="button"
-            onClick={(e) => handleEntry(true)} //ispaid = true
+            onClick={(e) => handleIsPaid(true)} //ispaid = true
             className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-             filters.isPaid === true
-               ? "bg-stone-800 text-white border-stone-800"
-               : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
-           }`}
+              filters.isPaid === true
+                ? "bg-stone-800 text-white border-stone-800"
+                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            }`}
           >
             Paid
           </button>
