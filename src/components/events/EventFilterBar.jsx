@@ -161,7 +161,7 @@ function EventFilterBar() {
           <span>All Category</span>
           {!isCategoriesLoading && (
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/20 text-white ${
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold   ${
                 activeCategory === ""
                   ? " bg-white/20 text-white"
                   : "bg-stone-100 text-stone-600"

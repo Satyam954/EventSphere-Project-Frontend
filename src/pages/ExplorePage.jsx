@@ -28,7 +28,9 @@ function ExplorePage() {
     }
 
     // console.log(params.toString()); => this give formate and page from the url
-    let str = `${apiQueryString()}&page=${page}`;
+    // let str = `${apiQueryString()}&page=${page}`;
+    let str =[`${apiQueryString()}`,`page=${page}`].filter(Boolean).join("&") // if there is empty string and that is falsy value so we give Boolean to filter which gives only truthy values
+    // console.log(str);
     try {
       let { data: events, pagination } = await api.get(`/api/events?${str}`);
 
