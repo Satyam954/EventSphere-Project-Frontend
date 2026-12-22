@@ -1,7 +1,7 @@
 import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useEffect, useState, useMemo } from "react";
 
 function EventFilterBar() {
@@ -10,19 +10,31 @@ function EventFilterBar() {
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
   const [searchVal, setSearchVal] = useState(filters.search);
   const debounceValue = useDebounce(searchVal, 350);
+
+  let isDebouncing = searchVal !== debounceValue;
+  console.log(isDebouncing);
   console.log({ searchVal, debounceValue });
 
   function handleFormatChange(format) {
+    // this will trigger when is format button click
     updateParams({ format });
   }
 
   function handleIsPaid(entry) {
+    // this will trigger when is paid button click
     updateParams({ isPaid: entry });
   }
 
   function handleSearch(e) {
+    //this is for the when is submit it will trigger
     e.preventDefault();
     updateParams({ search: searchVal.trim() });
+  }
+
+  function clearSearch() {
+    //this is for clear the input
+    setSearchVal("");
+    updateParams({ search: "" });
   }
 
   async function fetchCategories(params) {
@@ -40,10 +52,9 @@ function EventFilterBar() {
 
   useEffect(() => {
     const trimmedValue = debounceValue.trim();
-    if (trimmedValue!==filters.search) {
-       updateParams({ search: trimmedValue });
+    if (trimmedValue !== filters.search) {
+      updateParams({ search: trimmedValue });
     }
-   
   }, [debounceValue, filters.search]);
 
   const activeFormat = filters.format;
@@ -61,9 +72,8 @@ function EventFilterBar() {
       <div className="bg-white rounded-2xl border border-[#EBE8DF] p-3 shadow-subtle flex flex-col md:flex-row items-stretch md:items-center gap-3">
         {/* Search Input */}
         <div className="relative flex-1">
-         
-            <Search className="text-stone-400 w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"/>
-          
+          <Search className="text-stone-400 w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs" />
+
           <form onSubmit={handleSearch}>
             <input
               value={searchVal}
@@ -71,9 +81,26 @@ function EventFilterBar() {
               type="text"
               name="search"
               placeholder="Search by topic, category, artist, city, or venue..."
-              className="w-full pl-9 pr-9 py-2 text-sm rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:bg-white focus:border-[#E65100] focus:ring-2 focus:ring-[#E65100]/20 text-[#111] placeholder-stone-400 outline-none transition-all"
+              className={`w-full pl-9  py-2 text-sm rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:bg-white focus:border-[#E65100] focus:ring-2 focus:ring-[#E65100]/20 text-[#111] placeholder-stone-400 outline-none transition-all ${isDebouncing ? "pr-15" : "pr-9"}`}
             />
           </form>
+
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+            {isDebouncing && (
+              <span className="w-3.5 h-3.5 border-2 border-stone-300 border-t-[#E65100] rounded-full animate-spin"></span>
+            )}
+
+            {searchVal && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label="Clear search"
+                className="text-stone-400 hover:text-stone-700 transition-colors p-0.5 rounded cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* City Filter */}
@@ -141,8 +168,6 @@ function EventFilterBar() {
           <span>Reset</span>
         </button>
       </div>
-
-     
 
       {/* Categories horizontal pill bar */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">

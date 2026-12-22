@@ -40,7 +40,7 @@ export function useDebounce(value, delay = 350) {
     return () => {
       clearTimeout(timer)
     }
-  }, [value, delay])
+  }, [value, delay]);
 
-  return debounceValue
+  return debounceValue;
 }
