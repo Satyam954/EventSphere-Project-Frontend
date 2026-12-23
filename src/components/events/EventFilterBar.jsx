@@ -26,9 +26,8 @@ function EventFilterBar() {
   const debounceValue = useDebounce(searchVal, 350);
 
   let isDebouncing = searchVal !== debounceValue;
-  console.log(isDebouncing);
-  console.log({ searchVal, debounceValue });
-
+  // console.log(isDebouncing);
+  // console.log({ searchVal, debounceValue });
   function handleFormatChange(format) {
     // this will trigger when is format button click
     updateParams({ format });
@@ -50,10 +49,19 @@ function EventFilterBar() {
     setSearchVal("");
     updateParams({ search: "" });
   }
+
   function handleChangeCity(city) {
-   
-    updateParams({ city: city==="All"? "":city });
+    updateParams({ city: city === "All" ? "" : city });
   }
+
+  function handleShorting(e) {
+    // console.log(e.target.value);
+    // console.log(e.target.value.split("_"));
+    const [sort,order]=e.target.value.split("_")
+    // console.log(sort,order);
+    updateParams({sort,order})
+  }
+
   async function fetchCategories(params) {
     setIsCategoriesLoading(true);
     try {
@@ -125,7 +133,7 @@ function EventFilterBar() {
           <MapPin className="text-stone-400 w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
 
           <select
-           value={filters.city}
+            value={filters.city}
             onChange={(e) => {
               handleChangeCity(e.target.value);
             }}
@@ -138,7 +146,7 @@ function EventFilterBar() {
               </option>
             ))}
 
-            {!CITIES.includes(filters.city)&&(
+            {!CITIES.includes(filters.city) && (
               <option value={filters.city}>{filters.city}</option>
             )}
           </select>
@@ -161,11 +169,12 @@ function EventFilterBar() {
         {/* Sorting Dropdown */}
         <div className="relative min-w-[140px]">
           <select
+            onChange={(e) =>handleShorting(e)}
             name="sort"
             className="w-full px-3 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
           >
-            <option value="startDate_asc">Earliest First</option>
-            <option value="startDate_desc">Latest First</option>
+            <option value="startDate_asc">Soonest First</option>
+            <option value="startDate_desc">Furthest First</option>
             <option value="price_asc">Price: Low to High</option>
             <option value="price_desc">Price: High to Low</option>
             <option value="title_asc">Title: A – Z</option>
