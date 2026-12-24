@@ -1,7 +1,14 @@
 import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
-import { Calendar, ChevronDown, MapPin, Search, X } from "lucide-react";
+import {
+  Calendar,
+  ChevronDown,
+  MapPin,
+  RotateCcw,
+  Search,
+  X,
+} from "lucide-react";
 import { useEffect, useState, useMemo } from "react";
 
 const CITIES = [
@@ -19,7 +26,8 @@ const CITIES = [
   "Chandigarh",
 ];
 function EventFilterBar() {
-  const { updateParams, searchParams, filters } = useEventFilters();
+  const { updateParams, filters, hasActiveFilter, resetFilter } =
+    useEventFilters();
   const [categories, setCategories] = useState([]);
   const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
   const [searchVal, setSearchVal] = useState(filters.search);
@@ -57,10 +65,14 @@ function EventFilterBar() {
   function handleShorting(e) {
     // console.log(e.target.value);
     // console.log(e.target.value.split("_"));
-    const [sort,order]=e.target.value.split("_")
+    const [sort, order] = e.target.value.split("_");
     // console.log(sort,order);
-    updateParams({sort,order})
+    updateParams({ sort, order });
   }
+function clearFilter() {
+  setSearchVal("")
+  resetFilter()
+}
 
   async function fetchCategories(params) {
     setIsCategoriesLoading(true);
@@ -169,7 +181,7 @@ function EventFilterBar() {
         {/* Sorting Dropdown */}
         <div className="relative min-w-[140px]">
           <select
-            onChange={(e) =>handleShorting(e)}
+            onChange={(e) => handleShorting(e)}
             name="sort"
             className="w-full px-3 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
           >
@@ -183,13 +195,16 @@ function EventFilterBar() {
         </div>
 
         {/* Reset Filters CTA */}
-        <button
-          type="button"
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
-        >
-          <span>🔄</span>
-          <span>Reset</span>
-        </button>
+        {hasActiveFilter && (
+          <button
+            onClick={clearFilter}
+            type="button"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset</span>
+          </button>
+        )}
       </div>
 
       {/* Categories horizontal pill bar */}

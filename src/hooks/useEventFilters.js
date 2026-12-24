@@ -58,5 +58,21 @@ export function useEventFilters() {
         return params.toString()
     }
 
-    return { updateParams, apiQueryString, searchParams, filters }
+
+    const hasActiveFilter = useMemo(() => {
+        return Boolean(filters.format ||
+            filters.isPaid !== "" || filters.category ||
+            filters.city !== "All" ||
+            filters.search ||
+            filters.sort !== "startDate" ||
+            filters.order !== "asc")
+    },
+        [filters])
+    // console.log(hasActiveFilter);
+
+    function resetFilter() {
+        setSearchParams(new URLSearchParams())
+    }
+
+    return { updateParams, apiQueryString, searchParams, filters, hasActiveFilter ,resetFilter}
 }
